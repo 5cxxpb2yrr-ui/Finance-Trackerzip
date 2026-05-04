@@ -37,18 +37,25 @@ const MENU_ITEMS = [
     color: "#DC2626",
   },
   {
+    label: "Recurring",
+    icon: "refresh-cw",
+    route: "/recurring",
+    description: "Bills, subscriptions & income",
+    color: "#7C3AED",
+  },
+  {
     label: "Categories",
     icon: "tag",
     route: "/categories",
     description: "Manage spending categories",
-    color: "#7C3AED",
+    color: "#0891B2",
   },
   {
     label: "Data Vault",
     icon: "database",
     route: "/data-vault",
     description: "Export & import your data",
-    color: "#0891B2",
+    color: "#D97706",
   },
   {
     label: "Settings",
@@ -62,9 +69,10 @@ const MENU_ITEMS = [
 export default function MoreScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { netWorth, accounts, transactions, formatAmount } = useApp();
+  const { netWorth, accounts, transactions, recurringTransactions, formatAmount } = useApp();
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const activeRecurring = recurringTransactions.filter((r) => r.active).length;
 
   const s = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -79,22 +87,23 @@ export default function MoreScreen() {
       color: colors.foreground,
       marginBottom: 14,
     },
-    statsRow: { flexDirection: "row", gap: 10, marginBottom: 4 },
+    statsRow: { flexDirection: "row", gap: 8, marginBottom: 4 },
     statCard: {
       flex: 1,
       backgroundColor: colors.hero,
       borderRadius: 14,
-      padding: 14,
+      padding: 12,
     },
     statLabel: {
       fontFamily: "Inter_400Regular",
-      fontSize: 11,
+      fontSize: 10,
       color: "rgba(255,255,255,0.6)",
       marginBottom: 4,
+      textTransform: "uppercase",
     },
     statValue: {
       fontFamily: "Inter_700Bold",
-      fontSize: 18,
+      fontSize: 16,
       color: "#FFFFFF",
     },
     scrollContent: {
@@ -139,7 +148,18 @@ export default function MoreScreen() {
       color: colors.mutedForeground,
       marginTop: 2,
     },
-    chevron: { marginLeft: "auto" },
+    badge: {
+      marginLeft: 8,
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      paddingHorizontal: 7,
+      paddingVertical: 2,
+    },
+    badgeText: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 11,
+      color: "#FFFFFF",
+    },
   });
 
   return (
@@ -148,16 +168,20 @@ export default function MoreScreen() {
         <Text style={s.title}>More</Text>
         <View style={s.statsRow}>
           <View style={s.statCard}>
-            <Text style={s.statLabel}>NET WORTH</Text>
+            <Text style={s.statLabel}>Net Worth</Text>
             <Text style={s.statValue}>{formatAmount(netWorth)}</Text>
           </View>
           <View style={[s.statCard, { backgroundColor: "#064E3B" }]}>
-            <Text style={s.statLabel}>ACCOUNTS</Text>
+            <Text style={s.statLabel}>Accounts</Text>
             <Text style={s.statValue}>{accounts.length}</Text>
           </View>
           <View style={[s.statCard, { backgroundColor: "#1E1B4B" }]}>
-            <Text style={s.statLabel}>TRANSACTIONS</Text>
+            <Text style={s.statLabel}>Transactions</Text>
             <Text style={s.statValue}>{transactions.length}</Text>
+          </View>
+          <View style={[s.statCard, { backgroundColor: "#4C1D95" }]}>
+            <Text style={s.statLabel}>Recurring</Text>
+            <Text style={s.statValue}>{activeRecurring} active</Text>
           </View>
         </View>
       </View>
@@ -168,27 +192,32 @@ export default function MoreScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={s.sectionTitle}>Manage</Text>
-        {MENU_ITEMS.map((item) => (
-          <Pressable
-            key={item.route}
-            style={s.menuItem}
-            onPress={() => router.push(item.route as any)}
-          >
-            <View style={[s.iconCircle, { backgroundColor: item.color + "1A" }]}>
-              <Feather name={item.icon as any} size={20} color={item.color} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.menuLabel}>{item.label}</Text>
-              <Text style={s.menuDesc}>{item.description}</Text>
-            </View>
-            <Feather
-              name="chevron-right"
-              size={18}
-              color={colors.mutedForeground}
-              style={s.chevron}
-            />
-          </Pressable>
-        ))}
+        {MENU_ITEMS.map((item) => {
+          const showBadge = item.route === "/recurring" && activeRecurring > 0;
+          return (
+            <Pressable
+              key={item.route}
+              style={s.menuItem}
+              onPress={() => router.push(item.route as any)}
+            >
+              <View style={[s.iconCircle, { backgroundColor: item.color + "1A" }]}>
+                <Feather name={item.icon as any} size={20} color={item.color} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <Text style={s.menuLabel}>{item.label}</Text>
+                  {showBadge && (
+                    <View style={s.badge}>
+                      <Text style={s.badgeText}>{activeRecurring}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={s.menuDesc}>{item.description}</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+            </Pressable>
+          );
+        })}
       </ScrollView>
     </View>
   );

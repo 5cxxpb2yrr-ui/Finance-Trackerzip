@@ -5,6 +5,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -17,6 +18,12 @@ export type AccountType =
   | "cash";
 export type BudgetPeriod = "monthly" | "weekly" | "yearly";
 export type DebtType = "credit_card" | "loan" | "mortgage" | "other";
+export type RecurringFrequency =
+  | "daily"
+  | "weekly"
+  | "bi-weekly"
+  | "monthly"
+  | "yearly";
 
 export interface Transaction {
   id: string;
@@ -27,6 +34,7 @@ export interface Transaction {
   accountId: string;
   date: string;
   note?: string;
+  recurringId?: string;
 }
 
 export interface Account {
@@ -77,112 +85,55 @@ export interface AppSettings {
   currencySymbol: string;
 }
 
+export interface RecurringTransaction {
+  id: string;
+  description: string;
+  amount: number;
+  type: TransactionType;
+  categoryId: string;
+  accountId: string;
+  note?: string;
+  frequency: RecurringFrequency;
+  startDate: string;
+  nextDue: string;
+  active: boolean;
+}
+
 const generateId = () =>
   Date.now().toString() + Math.random().toString(36).substr(2, 9);
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  {
-    id: "food",
-    name: "Food & Dining",
-    icon: "coffee",
-    color: "#F59E0B",
-    type: "expense",
-  },
-  {
-    id: "transport",
-    name: "Transport",
-    icon: "navigation",
-    color: "#3B82F6",
-    type: "expense",
-  },
-  {
-    id: "shopping",
-    name: "Shopping",
-    icon: "shopping-bag",
-    color: "#8B5CF6",
-    type: "expense",
-  },
-  {
-    id: "bills",
-    name: "Bills & Utilities",
-    icon: "zap",
-    color: "#EF4444",
-    type: "expense",
-  },
-  {
-    id: "entertainment",
-    name: "Entertainment",
-    icon: "film",
-    color: "#EC4899",
-    type: "expense",
-  },
-  {
-    id: "health",
-    name: "Health & Fitness",
-    icon: "heart",
-    color: "#10B981",
-    type: "expense",
-  },
-  {
-    id: "education",
-    name: "Education",
-    icon: "book",
-    color: "#06B6D4",
-    type: "expense",
-  },
-  {
-    id: "salary",
-    name: "Salary",
-    icon: "briefcase",
-    color: "#059669",
-    type: "income",
-  },
-  {
-    id: "investment_income",
-    name: "Investment",
-    icon: "trending-up",
-    color: "#6366F1",
-    type: "income",
-  },
-  {
-    id: "transfer",
-    name: "Transfer",
-    icon: "repeat",
-    color: "#6B7280",
-    type: "both",
-  },
-  {
-    id: "other",
-    name: "Other",
-    icon: "more-horizontal",
-    color: "#9CA3AF",
-    type: "both",
-  },
+  { id: "food", name: "Food & Dining", icon: "coffee", color: "#F59E0B", type: "expense" },
+  { id: "transport", name: "Transport", icon: "navigation", color: "#3B82F6", type: "expense" },
+  { id: "shopping", name: "Shopping", icon: "shopping-bag", color: "#8B5CF6", type: "expense" },
+  { id: "bills", name: "Bills & Utilities", icon: "zap", color: "#EF4444", type: "expense" },
+  { id: "entertainment", name: "Entertainment", icon: "film", color: "#EC4899", type: "expense" },
+  { id: "health", name: "Health & Fitness", icon: "heart", color: "#10B981", type: "expense" },
+  { id: "education", name: "Education", icon: "book", color: "#06B6D4", type: "expense" },
+  { id: "salary", name: "Salary", icon: "briefcase", color: "#059669", type: "income" },
+  { id: "investment_income", name: "Investment", icon: "trending-up", color: "#6366F1", type: "income" },
+  { id: "transfer", name: "Transfer", icon: "repeat", color: "#6B7280", type: "both" },
+  { id: "other", name: "Other", icon: "more-horizontal", color: "#9CA3AF", type: "both" },
 ];
 
 const DEFAULT_ACCOUNTS: Account[] = [
-  {
-    id: "checking-1",
-    name: "Main Checking",
-    type: "checking",
-    balance: 2500,
-    color: "#1D4ED8",
-    icon: "credit-card",
-  },
-  {
-    id: "savings-1",
-    name: "Savings",
-    type: "savings",
-    balance: 8000,
-    color: "#059669",
-    icon: "dollar-sign",
-  },
+  { id: "checking-1", name: "Main Checking", type: "checking", balance: 2500, color: "#1D4ED8", icon: "credit-card" },
+  { id: "savings-1", name: "Savings", type: "savings", balance: 8000, color: "#059669", icon: "dollar-sign" },
 ];
 
-const DEFAULT_SETTINGS: AppSettings = {
-  currency: "USD",
-  currencySymbol: "$",
-};
+const DEFAULT_SETTINGS: AppSettings = { currency: "USD", currencySymbol: "$" };
+
+function advanceNextDue(nextDue: string, frequency: RecurringFrequency): string {
+  const d = new Date(nextDue);
+  switch (frequency) {
+    case "daily": d.setDate(d.getDate() + 1); break;
+    case "weekly": d.setDate(d.getDate() + 7); break;
+    case "bi-weekly": d.setDate(d.getDate() + 14); break;
+    case "monthly": d.setMonth(d.getMonth() + 1); break;
+    case "yearly": d.setFullYear(d.getFullYear() + 1); break;
+  }
+  return d.toISOString();
+}
 
 interface AppContextType {
   transactions: Transaction[];
@@ -192,6 +143,7 @@ interface AppContextType {
   debts: Debt[];
   categories: Category[];
   settings: AppSettings;
+  recurringTransactions: RecurringTransaction[];
   isLoaded: boolean;
 
   netWorth: number;
@@ -223,6 +175,11 @@ interface AppContextType {
 
   updateSettings: (s: Partial<AppSettings>) => void;
 
+  addRecurring: (r: Omit<RecurringTransaction, "id" | "nextDue">) => void;
+  updateRecurring: (id: string, updates: Partial<RecurringTransaction>) => void;
+  deleteRecurring: (id: string) => void;
+  toggleRecurring: (id: string) => void;
+
   exportData: () => string;
   importData: (json: string) => boolean;
   clearAllData: () => void;
@@ -230,6 +187,7 @@ interface AppContextType {
   getCategoryById: (id: string) => Category | undefined;
   getAccountById: (id: string) => Account | undefined;
   formatAmount: (amount: number) => string;
+  getUpcomingRecurring: (days: number) => RecurringTransaction[];
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -242,11 +200,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [debts, setDebts] = useState<Debt[]>([]);
-  const [categories, setCategories] =
-    useState<Category[]>(DEFAULT_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [recurringTransactions, setRecurringTransactions] = useState<RecurringTransaction[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const autoLoggedRef = useRef(false);
 
+  // Load from storage
   useEffect(() => {
     const load = async () => {
       try {
@@ -260,6 +220,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (data.debts) setDebts(data.debts);
           if (data.categories) setCategories(data.categories);
           if (data.settings) setSettings(data.settings);
+          if (data.recurringTransactions) setRecurringTransactions(data.recurringTransactions);
         }
       } catch {
         // ignore
@@ -269,6 +230,65 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     load();
   }, []);
+
+  // Auto-log due recurring transactions once after load
+  useEffect(() => {
+    if (!isLoaded || autoLoggedRef.current) return;
+    autoLoggedRef.current = true;
+
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+
+    const due = recurringTransactions.filter(
+      (r) => r.active && new Date(r.nextDue) <= today
+    );
+
+    if (due.length === 0) return;
+
+    const newTransactions: Transaction[] = [];
+    const accountDeltas: Record<string, number> = {};
+    const updatedRecurring = [...recurringTransactions];
+
+    for (const r of due) {
+      // Log all due occurrences (catch up if multiple periods missed)
+      let nextDue = r.nextDue;
+      while (new Date(nextDue) <= today) {
+        const txn: Transaction = {
+          id: generateId(),
+          amount: r.amount,
+          description: r.description,
+          categoryId: r.categoryId,
+          type: r.type,
+          accountId: r.accountId,
+          date: nextDue,
+          note: r.note,
+          recurringId: r.id,
+        };
+        newTransactions.push(txn);
+        if (r.type !== "transfer") {
+          const delta = r.type === "income" ? r.amount : -r.amount;
+          accountDeltas[r.accountId] = (accountDeltas[r.accountId] ?? 0) + delta;
+        }
+        nextDue = advanceNextDue(nextDue, r.frequency);
+      }
+      const idx = updatedRecurring.findIndex((x) => x.id === r.id);
+      if (idx !== -1) {
+        updatedRecurring[idx] = { ...updatedRecurring[idx], nextDue };
+      }
+    }
+
+    if (newTransactions.length > 0) {
+      setTransactions((prev) => [...newTransactions, ...prev]);
+      setAccounts((prev) =>
+        prev.map((acc) => {
+          const delta = accountDeltas[acc.id];
+          if (delta === undefined) return acc;
+          return { ...acc, balance: acc.balance + delta };
+        })
+      );
+      setRecurringTransactions(updatedRecurring);
+    }
+  }, [isLoaded]);
 
   const save = useCallback(async (data: object) => {
     try {
@@ -280,26 +300,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isLoaded) return;
-    save({
-      transactions,
-      accounts,
-      budgets,
-      goals,
-      debts,
-      categories,
-      settings,
-    });
-  }, [
-    transactions,
-    accounts,
-    budgets,
-    goals,
-    debts,
-    categories,
-    settings,
-    isLoaded,
-    save,
-  ]);
+    save({ transactions, accounts, budgets, goals, debts, categories, settings, recurringTransactions });
+  }, [transactions, accounts, budgets, goals, debts, categories, settings, recurringTransactions, isLoaded, save]);
 
   const now = new Date();
   const currentMonth = now.getMonth();
@@ -315,23 +317,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const currentMonthTransactions = useMemo(() => {
     return transactions.filter((t) => {
       const d = new Date(t.date);
-      return (
-        d.getMonth() === currentMonth && d.getFullYear() === currentYear
-      );
+      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
     });
   }, [transactions, currentMonth, currentYear]);
 
-  const currentMonthIncome = useMemo(() => {
-    return currentMonthTransactions
-      .filter((t) => t.type === "income")
-      .reduce((sum, t) => sum + t.amount, 0);
-  }, [currentMonthTransactions]);
+  const currentMonthIncome = useMemo(() =>
+    currentMonthTransactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0),
+    [currentMonthTransactions]
+  );
 
-  const currentMonthExpense = useMemo(() => {
-    return currentMonthTransactions
-      .filter((t) => t.type === "expense")
-      .reduce((sum, t) => sum + t.amount, 0);
-  }, [currentMonthTransactions]);
+  const currentMonthExpense = useMemo(() =>
+    currentMonthTransactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0),
+    [currentMonthTransactions]
+  );
 
   const addTransaction = useCallback((t: Omit<Transaction, "id">) => {
     const newT = { ...t, id: generateId() };
@@ -369,14 +367,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAccounts((prev) => [...prev, { ...a, id: generateId() }]);
   }, []);
 
-  const updateAccount = useCallback(
-    (id: string, updates: Partial<Account>) => {
-      setAccounts((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, ...updates } : a))
-      );
-    },
-    []
-  );
+  const updateAccount = useCallback((id: string, updates: Partial<Account>) => {
+    setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, ...updates } : a)));
+  }, []);
 
   const deleteAccount = useCallback((id: string) => {
     setAccounts((prev) => prev.filter((a) => a.id !== id));
@@ -403,14 +396,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setBudgets((prev) => [...prev, { ...b, id: generateId() }]);
   }, []);
 
-  const updateBudget = useCallback(
-    (id: string, updates: Partial<Budget>) => {
-      setBudgets((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, ...updates } : b))
-      );
-    },
-    []
-  );
+  const updateBudget = useCallback((id: string, updates: Partial<Budget>) => {
+    setBudgets((prev) => prev.map((b) => (b.id === id ? { ...b, ...updates } : b)));
+  }, []);
 
   const deleteBudget = useCallback((id: string) => {
     setBudgets((prev) => prev.filter((b) => b.id !== id));
@@ -421,9 +409,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateGoal = useCallback((id: string, updates: Partial<Goal>) => {
-    setGoals((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, ...updates } : g))
-    );
+    setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, ...updates } : g)));
   }, []);
 
   const deleteGoal = useCallback((id: string) => {
@@ -435,9 +421,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateDebt = useCallback((id: string, updates: Partial<Debt>) => {
-    setDebts((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, ...updates } : d))
-    );
+    setDebts((prev) => prev.map((d) => (d.id === id ? { ...d, ...updates } : d)));
   }, []);
 
   const deleteDebt = useCallback((id: string) => {
@@ -456,13 +440,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({ ...prev, ...s }));
   }, []);
 
+  const addRecurring = useCallback((r: Omit<RecurringTransaction, "id" | "nextDue">) => {
+    const newR: RecurringTransaction = {
+      ...r,
+      id: generateId(),
+      nextDue: r.startDate,
+    };
+    setRecurringTransactions((prev) => [...prev, newR]);
+  }, []);
+
+  const updateRecurring = useCallback((id: string, updates: Partial<RecurringTransaction>) => {
+    setRecurringTransactions((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, ...updates } : r))
+    );
+  }, []);
+
+  const deleteRecurring = useCallback((id: string) => {
+    setRecurringTransactions((prev) => prev.filter((r) => r.id !== id));
+  }, []);
+
+  const toggleRecurring = useCallback((id: string) => {
+    setRecurringTransactions((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r))
+    );
+  }, []);
+
+  const getUpcomingRecurring = useCallback(
+    (days: number): RecurringTransaction[] => {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() + days);
+      return recurringTransactions
+        .filter((r) => r.active && new Date(r.nextDue) <= cutoff)
+        .sort((a, b) => new Date(a.nextDue).getTime() - new Date(b.nextDue).getTime());
+    },
+    [recurringTransactions]
+  );
+
   const exportData = useCallback(() => {
     return JSON.stringify(
-      { transactions, accounts, budgets, goals, debts, categories, settings },
+      { transactions, accounts, budgets, goals, debts, categories, settings, recurringTransactions },
       null,
       2
     );
-  }, [transactions, accounts, budgets, goals, debts, categories, settings]);
+  }, [transactions, accounts, budgets, goals, debts, categories, settings, recurringTransactions]);
 
   const importData = useCallback((json: string): boolean => {
     try {
@@ -474,6 +494,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (data.debts) setDebts(data.debts);
       if (data.categories) setCategories(data.categories);
       if (data.settings) setSettings(data.settings);
+      if (data.recurringTransactions) setRecurringTransactions(data.recurringTransactions);
       return true;
     } catch {
       return false;
@@ -488,6 +509,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setDebts([]);
     setCategories(DEFAULT_CATEGORIES);
     setSettings(DEFAULT_SETTINGS);
+    setRecurringTransactions([]);
   }, []);
 
   const getCategoryById = useCallback(
@@ -502,10 +524,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const formatAmount = useCallback(
     (amount: number) => {
-      return `${settings.currencySymbol}${Math.abs(amount).toLocaleString(
-        "en-US",
-        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-      )}`;
+      return `${settings.currencySymbol}${Math.abs(amount).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
     },
     [settings.currencySymbol]
   );
@@ -518,6 +540,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     debts,
     categories,
     settings,
+    recurringTransactions,
     isLoaded,
     netWorth,
     currentMonthIncome,
@@ -540,6 +563,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addCategory,
     deleteCategory,
     updateSettings,
+    addRecurring,
+    updateRecurring,
+    deleteRecurring,
+    toggleRecurring,
+    getUpcomingRecurring,
     exportData,
     importData,
     clearAllData,

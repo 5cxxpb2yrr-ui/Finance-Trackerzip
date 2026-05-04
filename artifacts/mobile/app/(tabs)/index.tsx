@@ -20,6 +20,16 @@ const MONTH_NAMES = [
   "July","August","September","October","November","December",
 ];
 
+function formatDue(iso: string): string {
+  const d = new Date(iso);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -31,22 +41,23 @@ export default function DashboardScreen() {
     accounts,
     getCategoryById,
     getAccountById,
+    getUpcomingRecurring,
     formatAmount,
   } = useApp();
 
   const now = new Date();
   const recentTransactions = transactions.slice(0, 6);
   const savings = currentMonthIncome - currentMonthExpense;
+  const upcomingRecurring = getUpcomingRecurring(7);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPad = Platform.OS === "web" ? 34 : 0;
 
   const s = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     scrollContent: {
       paddingTop: topPad + 16,
       paddingHorizontal: 20,
-      paddingBottom: bottomPad + 100,
+      paddingBottom: Platform.OS === "web" ? 84 + 34 + 16 : insets.bottom + 100,
     },
     hero: {
       backgroundColor: colors.hero,
@@ -81,50 +92,21 @@ export default function DashboardScreen() {
       flex: 1,
       backgroundColor: colors.card,
       borderRadius: 14,
-      padding: 16,
+      padding: 14,
       borderWidth: 1,
       borderColor: colors.border,
     },
     monthCardLabel: {
       fontFamily: "Inter_400Regular",
-      fontSize: 12,
+      fontSize: 11,
       color: colors.mutedForeground,
-      marginBottom: 6,
+      marginBottom: 5,
+      textTransform: "uppercase",
+      letterSpacing: 0.3,
     },
     monthCardAmount: {
       fontFamily: "Inter_700Bold",
-      fontSize: 20,
-    },
-    accountsRow: {
-      flexDirection: "row",
-      gap: 10,
-      marginBottom: 20,
-    },
-    accountPill: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      backgroundColor: colors.card,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    accountDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    accountName: {
-      fontFamily: "Inter_500Medium",
-      fontSize: 13,
-      color: colors.foreground,
-    },
-    accountBalance: {
-      fontFamily: "Inter_600SemiBold",
-      fontSize: 13,
-      color: colors.mutedForeground,
+      fontSize: 18,
     },
     sectionRow: {
       flexDirection: "row",
@@ -182,6 +164,48 @@ export default function DashboardScreen() {
       textAlign: "center",
       paddingVertical: 20,
     },
+    accountPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.card,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginRight: 8,
+    },
+    accountDot: { width: 8, height: 8, borderRadius: 4 },
+    accountName: { fontFamily: "Inter_500Medium", fontSize: 13, color: colors.foreground },
+    accountBalance: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: colors.mutedForeground },
+    upcomingCard: {
+      backgroundColor: colors.card,
+      borderRadius: 14,
+      padding: 14,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    upcomingHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 10,
+    },
+    upcomingTitle: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: colors.foreground },
+    upcomingManage: { fontFamily: "Inter_500Medium", fontSize: 12, color: colors.primary },
+    upcomingRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingVertical: 6,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    upcomingDot: { width: 6, height: 6, borderRadius: 3, marginRight: 10 },
+    upcomingDesc: { fontFamily: "Inter_500Medium", fontSize: 13, color: colors.foreground, flex: 1 },
+    upcomingDue: { fontFamily: "Inter_400Regular", fontSize: 12, color: colors.mutedForeground, marginRight: 10 },
+    upcomingAmt: { fontFamily: "Inter_600SemiBold", fontSize: 13 },
     fab: {
       position: "absolute",
       right: 20,
@@ -257,19 +281,50 @@ export default function DashboardScreen() {
               style={{ marginBottom: 20 }}
             >
               {accounts.map((acc) => (
-                <View key={acc.id} style={[s.accountPill, { marginRight: 8 }]}>
-                  <View
-                    style={[s.accountDot, { backgroundColor: acc.color }]}
-                  />
+                <View key={acc.id} style={s.accountPill}>
+                  <View style={[s.accountDot, { backgroundColor: acc.color }]} />
                   <View>
                     <Text style={s.accountName}>{acc.name}</Text>
-                    <Text style={s.accountBalance}>
-                      {formatAmount(acc.balance)}
-                    </Text>
+                    <Text style={s.accountBalance}>{formatAmount(acc.balance)}</Text>
                   </View>
                 </View>
               ))}
             </ScrollView>
+          </>
+        )}
+
+        {/* Upcoming Recurring */}
+        {upcomingRecurring.length > 0 && (
+          <>
+            <View style={s.sectionRow}>
+              <Text style={s.sectionTitle}>Upcoming</Text>
+              <Pressable onPress={() => router.push("/recurring")}>
+                <Text style={s.seeAll}>Manage</Text>
+              </Pressable>
+            </View>
+            <View style={s.upcomingCard}>
+              <View style={s.upcomingHeader}>
+                <Text style={s.upcomingTitle}>Due in the next 7 days</Text>
+                <Pressable onPress={() => router.push("/recurring")}>
+                  <Text style={s.upcomingManage}>See all</Text>
+                </Pressable>
+              </View>
+              {upcomingRecurring.slice(0, 4).map((r) => {
+                const cat = getCategoryById(r.categoryId);
+                const isIncome = r.type === "income";
+                const amtColor = isIncome ? colors.income : colors.expense;
+                return (
+                  <View key={r.id} style={s.upcomingRow}>
+                    <View style={[s.upcomingDot, { backgroundColor: cat?.color ?? colors.mutedForeground }]} />
+                    <Text style={s.upcomingDesc} numberOfLines={1}>{r.description}</Text>
+                    <Text style={s.upcomingDue}>{formatDue(r.nextDue)}</Text>
+                    <Text style={[s.upcomingAmt, { color: amtColor }]}>
+                      {isIncome ? "+" : "−"}{formatAmount(r.amount)}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
           </>
         )}
 
@@ -282,9 +337,7 @@ export default function DashboardScreen() {
         </View>
 
         {recentTransactions.length === 0 ? (
-          <Text style={s.emptyText}>
-            No transactions yet. Tap + to add one.
-          </Text>
+          <Text style={s.emptyText}>No transactions yet. Tap + to add one.</Text>
         ) : (
           recentTransactions.map((txn) => {
             const cat = getCategoryById(txn.categoryId);
@@ -293,44 +346,20 @@ export default function DashboardScreen() {
             const isTransfer = txn.type === "transfer";
             return (
               <View key={txn.id} style={s.txnItem}>
-                <View
-                  style={[
-                    s.txnIcon,
-                    {
-                      backgroundColor: cat
-                        ? cat.color + "22"
-                        : colors.muted,
-                    },
-                  ]}
-                >
-                  <Feather
-                    name={(cat?.icon as any) ?? "circle"}
-                    size={18}
-                    color={cat?.color ?? colors.mutedForeground}
-                  />
+                <View style={[s.txnIcon, { backgroundColor: (cat?.color ?? "#888") + "22" }]}>
+                  <Feather name={(cat?.icon as any) ?? "circle"} size={18} color={cat?.color ?? colors.mutedForeground} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.txnDesc} numberOfLines={1}>
-                    {txn.description}
-                  </Text>
+                  <Text style={s.txnDesc} numberOfLines={1}>{txn.description}</Text>
                   <Text style={s.txnMeta}>
                     {cat?.name ?? "Other"} · {acc?.name ?? ""}
+                    {txn.recurringId ? " · Recurring" : ""}
                   </Text>
                 </View>
-                <Text
-                  style={[
-                    s.txnAmount,
-                    {
-                      color: isTransfer
-                        ? colors.transfer
-                        : isIncome
-                        ? colors.income
-                        : colors.expense,
-                    },
-                  ]}
-                >
-                  {isIncome ? "+" : isTransfer ? "" : "-"}
-                  {formatAmount(txn.amount)}
+                <Text style={[s.txnAmount, {
+                  color: isTransfer ? colors.transfer : isIncome ? colors.income : colors.expense,
+                }]}>
+                  {isIncome ? "+" : isTransfer ? "" : "−"}{formatAmount(txn.amount)}
                 </Text>
               </View>
             );

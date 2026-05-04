@@ -51,6 +51,7 @@ function RootLayoutNav() {
       <Stack.Screen name="categories" options={{ title: "Categories" }} />
       <Stack.Screen name="data-vault" options={{ title: "Data Vault" }} />
       <Stack.Screen name="settings" options={{ title: "Settings" }} />
+      <Stack.Screen name="recurring" options={{ title: "Recurring Transactions" }} />
     </Stack>
   );
 }
