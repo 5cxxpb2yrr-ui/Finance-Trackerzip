@@ -44,6 +44,13 @@ const MENU_ITEMS = [
     color: "#7C3AED",
   },
   {
+    label: "Payroll",
+    icon: "dollar-sign",
+    route: "/payroll",
+    description: "Kia 2026 MFJ paycheck estimator",
+    color: "#00b3b3",
+  },
+  {
     label: "Categories",
     icon: "tag",
     route: "/categories",

@@ -52,6 +52,16 @@ function RootLayoutNav() {
       <Stack.Screen name="data-vault" options={{ title: "Data Vault" }} />
       <Stack.Screen name="settings" options={{ title: "Settings" }} />
       <Stack.Screen name="recurring" options={{ title: "Recurring Transactions" }} />
+      <Stack.Screen
+        name="payroll"
+        options={{
+          title: "Payroll Calculator",
+          headerStyle: { backgroundColor: "#1c1c1e" },
+          headerTintColor: "#00e9e9",
+          headerTitleStyle: { fontFamily: "Inter_600SemiBold", color: "#ffffff" },
+          contentStyle: { backgroundColor: "#0b0b0c" },
+        }}
+      />
     </Stack>
   );
 }

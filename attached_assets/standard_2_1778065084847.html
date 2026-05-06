@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+
+
+<html lang="en">
+
+
+<head>
+
+
+    <meta charset="UTF-8" />
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+
+    <title>Kia Payroll 2026 Realigned</title>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.7.16/vue.min.js"></script>
+
+
+    <style>
+
+
+:root {
+
+
+        --bg: #0b0b0c;
+
+
+        --card: #1c1c1e;
+
+
+        --cyan: #00e9e9;
+
+
+        --border: #2c2c2e;
+
+
+        --text-dim: #777;
+
+
+        --math-bg: #141416;
+
+
+    }
+
+
+
+
+
+        [v-cloak] {
+            display: none;
+        }
+
+
+
+
+
+        body {
+
+
+            margin: 0;
+
+
+            background: var(--bg);
+
+
+            color: #fff;
+
+
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+
+            -webkit-font-smoothing: antialiased;
+
+
+        }
+
+
+
+
+
+        #app {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+
+
+
+
+        .hero {
+
+
+            text-align: center;
+
+
+            padding: 24px 0;
+
+
+            background: linear-gradient(180deg, #1c1c1e, #0b0b0c);
+
+
+            flex-shrink: 0;
+
+
+        }
+
+
+
+
+
+        .hero small {
+            font-size: 0.65rem;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+
+        .hero strong {
+            display: block;
+            font-size: 3.2rem;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            margin-top: 4px;
+        }
+
+
+
+
+
+        .period-selector {
+            padding: 0 16px 16px 16px;
+            background: #0b0b0c;
+            flex-shrink: 0;
+        }
+
+
+        .period-selector select {
+
+
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+
+
+            color: var(--cyan);
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            outline: none;
+            appearance: none;
+            text-align: center;
+
+
+        }
+
+
+
+
+
+        .tabs {
+            display: flex;
+            background: #000;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+
+        .tabs button {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            padding: 18px;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+
+        .tabs .active {
+            color: var(--cyan);
+            box-shadow: inset 0 -2px 0 var(--cyan);
+        }
+
+
+
+
+
+        .slider-container {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+
+        .slider {
+            display: flex;
+            width: 300%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+
+        .panel {
+            width: 33.333%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 16px;
+            box-sizing: border-box;
+            padding-bottom: 80px;
+        }
+
+
+
+
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+
+        h3 {
+            margin: 0 0 16px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--cyan);
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+
+        td {
+            padding: 10px 2px;
+            text-align: right;
+            border-bottom: 1px solid #252527;
+        }
+
+
+        td:first-child {
+            text-align: left;
+        }
+
+
+        .total-row td {
+            font-weight: 800;
+            border-top: 1px solid #444;
+            border-bottom: none;
+            padding-top: 12px;
+        }
+
+
+
+
+
+        input[type="number"] {
+            background: #2c2c2e;
+            border: 1px solid #3a3a3c;
+            color: #fff;
+            border-radius: 6px;
+            padding: 6px;
+            width: 35px;
+            text-align: center;
+            outline: none;
+        }
+
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--cyan);
+        }
+
+
+
+
+
+        .math-details {
+            background: var(--math-bg);
+            border: 1px dashed #444;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: #ccc;
+        }
+
+
+        .math-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px dotted #333;
+        }
+
+
+        .net-total {
+            font-weight: 900;
+            color: var(--cyan);
+            font-size: 1.6rem;
+            border-top: 1px solid #3a3a3c;
+            padding-top: 15px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+
+
+
+
+        .math-toggle {
+            font-size: 0.6rem;
+            background: #2c2c2e;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+
+        .math-toggle.active {
+            background: var(--cyan);
+            color: #000;
+        }
+
+
+    </style>
+
+
+</head>
+
+
+<body>
+
+
+    <div id="app" v-cloak>
+
+
+        <div class="hero">
+
+
+            <small>2026 Est. Net Pay (MFJ)</small>
+
+
+            <strong>{{ fmt(pay.net) }}</strong>
+
+
+        </div>
+
+
+
+
+
+        <div class="period-selector">
+
+
+            <select v-model="selectedPeriodIndex">
+
+
+                <option v-for="(p, idx) in payPeriods" :key="idx" :value="idx">
+
+
+                    Pay Date: {{ p.payDateLabel }}
+
+
+                </option>
+
+
+            </select>
+
+
+        </div>
+
+
+
+
+
+        <div class="tabs">
+
+
+            <button :class="{active:tab==='time'}" @click="tab='time'">Time Card</button>
+
+
+            <button :class="{active:tab==='summary'}" @click="tab='summary'">Paycheck</button>
+
+
+            <button :class="{active:tab==='details'}" @click="tab='details'">Details</button>
+
+
+        </div>
+
+
+
+
+
+        <div class="slider-container">
+
+
+            <div class="slider" :style="{transform: `translateX(-${tabIndex * 33.333}%)`}">
+
+
+
+
+
+                <div class="panel">
+
+
+                    <div class="card">
+
+
+                        <h3>Shift Entry (12h 2-2-3)</h3>
+
+
+                        <table>
+
+
+                            <thead>
+
+
+                                <tr style="font-size: 0.6rem; opacity: 0.5;">
+
+
+                                    <th align="left">DATE</th>
+
+
+                                    <th>REG</th><th>OT</th><th>DT</th><th>PTO</th><th>BNK</th>
+
+
+                                </tr>
+
+
+                            </thead>
+
+
+                            <tbody>
+
+
+                                <tr v-for="d in days" :key="d.iso">
+
+
+                                    <td align="left">
+
+
+                                        <div style="font-weight:700">
+                                            {{ d.label }} {{ d.dateShort }}
+                                        </div>
+
+
+                                    </td>
+
+
+                                    <td><input type="number" v-model.number="d.reg" @input="saveHours" /></td>
+
+
+                                    <td><input type="number" v-model.number="d.ot" @input="saveHours" /></td>
+
+
+                                    <td><input type="number" v-model.number="d.dt" @input="saveHours" /></td>
+
+
+                                    <td><input type="checkbox" :checked="hasEntry(d.iso, 'PTO')" @change="toggleDay('PTO', d)" /></td>
+
+
+                                    <td><input type="checkbox" :checked="hasEntry(d.iso, 'BANK')" @change="toggleDay('BANK', d)" /></td>
+
+
+                                </tr>
+
+
+                            </tbody>
+
+
+                        </table>
+
+
+                    </div>
+
+
+                </div>
+
+
+
+
+
+                <div class="panel">
+
+
+                    <div class="card">
+
+
+                        <h3>Earnings</h3>
+
+
+                        <table>
+
+
+                            <tbody>
+
+
+                                <tr v-for="row in earningRows" v-if="row.hours > 0 || row.total > 0">
+
+
+                                    <td>{{ row.name }}</td>
+
+
+                                    <td>{{ row.hours.toFixed(1) }}h</td>
+
+
+                                    <td>{{ fmt(row.total) }}</td>
+
+
+                                </tr>
+
+
+                                <tr class="total-row">
+
+
+                                    <td colspan="2">Gross Pay</td>
+
+
+                                    <td>{{ fmt(pay.gross) }}</td>
+
+
+                                </tr>
+
+
+                            </tbody>
+
+
+                        </table>
+
+
+
+
+
+                        <h3 style="margin-top:20px">
+
+
+                            Taxes
+
+
+                            <span class="math-toggle" :class="{active: showMath}" @click="showMath = !showMath">See the Math</span>
+
+
+                        </h3>
+
+
+
+
+
+                        <div v-if="showMath" class="math-details">
+
+
+                            <div style="color:var(--cyan); margin-bottom:5px">
+                                # 2026 IRS MFJ (Pub 15-T)
+                            </div>
+
+
+                            <div class="math-line">
+                                <span>Annual Adjusted:</span><span>{{ fmt(math.fedTaxable) }}</span>
+                            </div>
+
+
+                            <div class="math-line">
+                                <span>Bracket Tax:</span><span>{{ fmt(math.fedBaseTaxAnnual) }}</span>
+                            </div>
+
+
+                            <div class="math-line">
+                                <span>Child Credits:</span><span>-$4,000.00</span>
+                            </div>
+
+
+                            <div class="math-line">
+                                <span>GA 2026 Flat:</span><span>5.39%</span>
+                            </div>
+
+
+                        </div>
+
+
+
+
+
+                        <table>
+
+
+                            <tbody>
+
+
+                                <tr><td>Federal Income Tax</td><td>{{ fmt(pay.taxes.federal) }}</td></tr>
+
+
+                                <tr><td>Social Security (6.2%)</td><td>{{ fmt(pay.taxes.ss) }}</td></tr>
+
+
+                                <tr><td>Medicare (1.45%)</td><td>{{ fmt(pay.taxes.med) }}</td></tr>
+
+
+                                <tr><td>GA State Tax</td><td>{{ fmt(pay.taxes.state) }}</td></tr>
+
+
+                                <tr class="total-row"><td>Total Taxes</td><td>{{ fmt(pay.taxesTotal) }}</td></tr>
+
+
+                            </tbody>
+
+
+                        </table>
+
+
+
+
+
+                        <div class="net-total">
+
+
+                            <span>NET PAY</span>
+
+
+                            <span>{{ fmt(pay.net) }}</span>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+
+
+
+                <div class="panel">
+
+
+                    <div class="card">
+
+
+                        <h3>Profile</h3>
+
+
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px">
+
+
+                            <span>Status</span><span style="color:var(--cyan)">Married Filing Jointly</span>
+
+
+                        </div>
+
+
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px">
+
+
+                            <span>Dependents</span><span style="color:var(--cyan)">2 (< 17)</span>
+
+
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+
+
+
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <script>
+
+
+            // ROTATION LOGIC:
+
+
+            // Based on user: Next pay day 4/28, current period started on 4/6.
+
+
+            // This implies period is 4/6 to 4/19.
+
+
+            // 2-2-3 Rotation (Mon/Tue work, Wed/Thu off, Fri/Sat/Sun work)
+
+
+            const ROTATION_223 = [true, true, false, false, true, true, true, false, false, true, true, false, false, false];
+
+
+            const ROTATION_ANCHOR = new Date(2026, 3, 6); // April 6, 2026
+
+
+            const HOLIDAYS = ["2026-01-01", "2026-01-19", "2026-05-25", "2026-07-04", "2026-09-07", "2026-11-26", "2026-12-25"];
+
+
+
+
+
+            const BRACKETS_2026 = [{
+                limit: 24350,
+                base: 0,
+                rate: 0.10
+            },
+
+
+                {
+                    limit: 98950,
+                    base: 2435.00,
+                    rate: 0.12
+                },
+
+
+                {
+                    limit: 211050,
+                    base: 11387.00,
+                    rate: 0.22
+                },
+
+
+                {
+                    limit: 402850,
+                    base: 36049.00,
+                    rate: 0.24
+                },
+
+
+                {
+                    limit: 511550,
+                    base: 82081.00,
+                    rate: 0.32
+                },
+
+
+                {
+                    limit: 767350,
+                    base: 116865.00,
+                    rate: 0.35
+                },
+
+
+                {
+                    limit: Infinity,
+                    base: 206395.00,
+                    rate: 0.37
+                }];
+
+
+
+
+
+            window.onload = function() {
+
+
+                new Vue({
+
+
+                    el: "#app",
+
+
+                    data: {
+
+
+                        tab: "time",
+
+
+                        showMath: false,
+
+
+                        baseRate: 39.64,
+
+
+                        selectedPeriodIndex: 7, // Defaulting to the April cycle
+
+
+                        payPeriods: [],
+
+
+                        days: [],
+
+
+                        timeOffLog: JSON.parse(localStorage.getItem("kia_std_log") || "[]"),
+
+
+                        math: {}
+
+
+                    },
+
+
+                    computed: {
+
+
+                        tabIndex() {
+                            return ["time", "summary", "details"].indexOf(this.tab);
+                        },
+
+
+                        earningRows() {
+
+
+                            let totalReg = 0, totalOT = 0, totalDT = 0, totalPTO = 0, totalHol = 0;
+
+
+                            this.days.forEach(d => {
+
+
+                                if (this.hasEntry(d.iso, 'PTO')) totalPTO += 8;
+
+
+                                else if (d.isHoliday) totalHol += (d.reg + d.ot + d.dt);
+
+
+                                else {
+                                    totalReg += d.reg; totalOT += d.ot; totalDT += d.dt;
+                                }
+
+
+                            });
+
+
+                            return [{
+                                name: "Regular Pay", hours: totalReg, total: totalReg * this.baseRate
+                            },
+
+
+                                {
+                                    name: "Holiday Pay", hours: totalHol, total: totalHol * this.baseRate
+                                },
+
+
+                                {
+                                    name: "PTO Pay", hours: totalPTO, total: totalPTO * this.baseRate
+                                },
+
+
+                                {
+                                    name: "OT @ 1.5x", hours: totalOT, total: totalOT * (this.baseRate * 1.5)
+                                },
+
+
+                                {
+                                    name: "DT @ 2.0x", hours: totalDT, total: totalDT * (this.baseRate * 2.0)
+                                },
+
+
+                                {
+                                    name: "GTLI (Benefit)", hours: 0, total: 7.96
+                                }];
+
+
+                        },
+
+
+                        pay() {
+
+
+                            const gross = this.earningRows.reduce((a, b) => a + b.total,
+                                0);
+
+
+                            const taxableIncome = Math.max(0,
+                                gross - 304.02);
+
+
+                            const annualTaxable = (taxableIncome * 26) - 30800;
+
+
+
+
+
+                            let fedAnnual = 0;
+
+
+                            for (let i = 0; i < BRACKETS_2026.length; i++) {
+
+
+                                const b = BRACKETS_2026[i];
+
+
+                                const prevLimit = i === 0 ? 0: BRACKETS_2026[i-1].limit;
+
+
+                                if (annualTaxable > prevLimit) {
+
+
+                                    fedAnnual = b.base + ((Math.min(annualTaxable, b.limit) - prevLimit) * b.rate);
+
+
+                                }
+
+
+                            }
+
+
+
+
+
+                            const fedWithholding = Math.max(0, fedAnnual - 4000) / 26;
+
+
+                            const gaWithholding = (Math.max(0, (taxableIncome * 26) - 18500) * 0.0539) / 26;
+
+
+
+
+
+                            this.math = {
+                                fedTaxable: annualTaxable + 30800,
+                                fedBaseTaxAnnual: fedAnnual,
+                                gaTaxable: (taxableIncome * 26) - 18500
+                            };
+
+
+
+
+
+                            const ss = taxableIncome * 0.062;
+
+
+                            const med = taxableIncome * 0.0145;
+
+
+                            const taxesTotal = fedWithholding + gaWithholding + ss + med;
+
+
+
+
+
+                            return {
+
+
+                                gross,
+                                preTax: 304.02,
+                                postTax: 109.70,
+                                taxesTotal,
+
+
+                                taxes: {
+                                    federal: fedWithholding,
+                                    state: gaWithholding,
+                                    ss,
+                                    med
+                                },
+
+
+                                net: gross - 304.02 - taxesTotal - 109.70
+
+
+                            };
+
+
+                        }
+
+
+                    },
+
+
+                    methods: {
+
+
+                        fmt(n) {
+                            return (n || 0).toLocaleString("en-US", {
+                                style: "currency", currency: "USD"
+                            });
+                        },
+
+
+                        hasEntry(iso, type) {
+                            return this.timeOffLog.some(e => e.date === iso && e.type === type);
+                        },
+
+
+                        generatePeriods() {
+
+
+                            // Start anchor: 4/6/2026 with pay date 4/28/2026
+
+
+                            let baseStart = new Date(2026, 3, 6);
+
+
+                            // Generate backwards to Jan
+
+
+                            for (let i = -7; i < 19; i++) {
+
+
+                                let s = new Date(baseStart); s.setDate(s.getDate() + (i * 14));
+
+
+                                let e = new Date(s); e.setDate(e.getDate() + 13);
+
+
+                                let p = new Date(e); p.setDate(p.getDate() + 9); // Pay Tuesday (8-9 days later)
+
+
+                                this.payPeriods.push({
+                                    start: new Date(s), end: new Date(e), payDateLabel: (p.getMonth()+1) + '-' + p.getDate() + '-26'
+                                });
+
+
+                            }
+
+
+                        },
+
+
+                        loadDays() {
+
+
+                            const p = this.payPeriods[this.selectedPeriodIndex];
+
+
+                            const key = 'kia_26_final_' + p.start.toISOString().split('T')[0];
+
+
+                            const stored = JSON.parse(localStorage.getItem(key) || "{}");
+
+
+                            const days = [];
+
+
+                            for (let d = new Date(p.start); d <= p.end; d.setDate(d.getDate() + 1)) {
+
+
+                                const iso = d.toISOString().split('T')[0];
+
+
+                                const diff = Math.floor((d - ROTATION_ANCHOR) / 86400000);
+
+
+                                const isWorkDay = ROTATION_223[((diff % 14) + 14) % 14];
+
+
+                                const dayName = ["Sun",
+                                    "Mon",
+                                    "Tue",
+                                    "Wed",
+                                    "Thu",
+                                    "Fri",
+                                    "Sat"][d.getDay()];
+
+
+
+
+
+                                days.push({
+
+
+                                    iso, label: dayName, dateShort: (d.getMonth()+1) + '/' + d.getDate(),
+
+
+                                    isHoliday: HOLIDAYS.includes(iso),
+
+
+                                    reg: stored[iso]?.reg ?? (isWorkDay && dayName !== "Sun" ? 12: 0),
+
+
+                                    ot: stored[iso]?.ot ?? 0,
+
+
+                                    dt: stored[iso]?.dt ?? (isWorkDay && dayName === "Sun" ? 12: 0)
+
+
+                                });
+
+
+                            }
+
+
+                            this.days = days;
+
+
+                        },
+
+
+                        saveHours() {
+
+
+                            const p = this.payPeriods[this.selectedPeriodIndex];
+
+
+                            const key = 'kia_26_final_' + p.start.toISOString().split('T')[0];
+
+
+                            const data = {};
+
+
+                            this.days.forEach(d => data[d.iso] = {
+                                reg: d.reg, ot: d.ot, dt: d.dt
+                            });
+
+
+                            localStorage.setItem(key, JSON.stringify(data));
+
+
+                        },
+
+
+                        toggleDay(type, d) {
+
+
+                            const idx = this.timeOffLog.findIndex(e => e.date === d.iso && e.type === type);
+
+
+                            if (idx > -1) this.timeOffLog.splice(idx, 1);
+
+
+                            else this.timeOffLog.push({
+                                id: Date.now(), type, date: d.iso, hours: 8
+                            });
+
+
+                            localStorage.setItem("kia_std_log", JSON.stringify(this.timeOffLog));
+
+
+                        }
+
+
+                    },
+
+
+                    watch: {
+                        selectedPeriodIndex() {
+                            this.loadDays();
+                        }
+                    },
+
+
+                    created() {
+                        this.generatePeriods(); this.loadDays();
+                    }
+
+
+                });
+
+
+            };
+
+
+        </script>
+
+
+    </body>
+
+
+</html>
