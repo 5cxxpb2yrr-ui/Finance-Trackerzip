@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "My Financial Vault",
-    "slug": "mobile",
+    "name": "V",
+    "slug": "v",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "v",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
@@ -14,9 +14,12 @@
       "backgroundColor": "#1E3A8A"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.v.app"
     },
-    "android": {},
+    "android": {
+      "package": "com.v.app"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
