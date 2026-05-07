@@ -1,8 +1,13 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "rkGNhGAkNB9saoV9-ucZg"
 uri = "file://artifacts/mobile/assets/images/icon.png"
 type = "image"
 title = "generated_image"
+
+[[outputs]]
+id = "Yk9mIhXBTsDz4Hbqbs9FS"
+uri = "file://artifacts/mobile/web-build.tar.gz"
+type = "unspecified"
+title = "My Financial Vault — Web Build"
