@@ -805,3 +805,272 @@ html, body, #root {
   color: var(--cyan);
   text-shadow: 0 0 10px rgba(0,233,233,0.5);
 }
+
+/* Goal add button */
+.goal-add-btn {
+  background: rgba(0,233,233,0.15);
+  border: 1px solid var(--cyan60);
+  border-radius: 4px;
+  color: var(--cyan);
+  font-size: 0.62rem;
+  padding: 1px 5px;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.15s;
+}
+.goal-add-btn:hover { background: rgba(0,233,233,0.3); }
+
+/* ===================================================
+   PORTRAIT / MOBILE RESPONSIVE — iPhone 14 Pro (393px)
+   =================================================== */
+@media (max-width: 820px) {
+  html, body, #root {
+    overflow: auto;
+  }
+
+  .portal-container {
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 100%;
+  }
+
+  /* Make pages fill the viewport instead of fixed 800×480 card */
+  .page {
+    width: 100vw;
+    height: auto;
+    min-height: 100dvh;
+    position: relative;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    display: none;
+  }
+  .page.active { display: block; }
+
+  /* Sub-page container should also be relative */
+  .portal-container > div:last-child {
+    position: relative !important;
+    width: 100%;
+  }
+
+  /* Background covers full page */
+  .bg {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+  }
+  .overlay {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+  }
+
+  /* ---- HOME PAGE portrait layout ---- */
+  .page-home {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 16px;
+  }
+
+  /* Time panel — full width */
+  .page-home .panel-time {
+    position: relative;
+    top: auto; left: auto;
+    width: 100%;
+    border-radius: 0;
+    z-index: 2;
+    padding: 10px 0 0;
+    background: rgba(0,0,0,0.5);
+  }
+  .page-home .panel-time .time {
+    font-size: 4.5rem;
+    line-height: 5rem;
+  }
+  .page-home .panel-time .date {
+    border-radius: 0;
+    font-size: 1rem;
+  }
+
+  /* Weather + Finance row */
+  .page-home .panel-weather,
+  .page-home .panel-finance-mini {
+    position: relative;
+    top: auto; left: auto; right: auto;
+    border-radius: var(--panel-radius);
+    z-index: 2;
+  }
+
+  /* Put weather and finance side by side */
+  .home-row-top {
+    display: flex;
+    gap: 8px;
+    padding: 10px 10px 0;
+    z-index: 2;
+    position: relative;
+  }
+  .page-home .panel-weather {
+    flex: 1;
+    text-align: center;
+    padding-bottom: 6px;
+  }
+  .page-home .panel-finance-mini {
+    flex: 1.2;
+    border-left: 2px solid var(--cyan60);
+  }
+  .page-home .panel-finance-mini .net-worth {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  /* Calendar + Tasks row */
+  .home-row-mid {
+    display: flex;
+    gap: 8px;
+    padding: 10px 10px 0;
+    z-index: 2;
+    position: relative;
+  }
+  .page-home .panel-calendar {
+    position: relative;
+    top: auto; left: auto;
+    width: auto;
+    height: auto;
+    flex: 1;
+    min-height: 100px;
+  }
+  .page-home .panel-calendar ul { padding: 6px 8px; }
+
+  .page-home .panel-tasks {
+    position: relative;
+    top: auto; left: auto; right: auto;
+    width: auto;
+    height: auto;
+    flex: 1;
+    min-height: 100px;
+  }
+  .page-home .panel-tasks ul { padding: 6px 0 6px 6px; }
+
+  /* Nav icons — 3-column grid */
+  .page-home .panel-functions {
+    position: relative;
+    bottom: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    justify-content: center;
+    z-index: 2;
+    margin-top: 10px;
+  }
+  .page-home .panel-functions .nav-icon {
+    width: 80px;
+    height: 80px;
+  }
+
+  /* ---- BACK BUTTON portrait ---- */
+  .back-btn {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 100;
+  }
+
+  /* ---- PAGE TITLE portrait ---- */
+  .page-title {
+    position: fixed;
+    top: 14px;
+    z-index: 99;
+  }
+
+  /* ---- WEATHER PAGE portrait ---- */
+  .page-weather .panel-now,
+  .page-weather .panel-location,
+  .page-weather .panel-today,
+  .page-weather .panel-forecast {
+    position: relative;
+    top: auto; left: auto; right: auto; bottom: auto;
+    width: auto;
+    height: auto;
+  }
+  .page-weather {
+    display: flex;
+    flex-direction: column;
+    padding: 50px 12px 16px;
+    gap: 10px;
+  }
+  .page-weather .panel-now { width: 100%; }
+  .page-weather .panel-location { text-align: left; width: 100%; }
+  .page-weather .panel-today { width: 100%; }
+  .page-weather .panel-forecast { width: 100%; height: auto; }
+
+  /* ---- CALENDAR PAGE portrait ---- */
+  .page-calendar .panels-wrap {
+    position: relative;
+    inset: auto;
+    flex-direction: column;
+    padding: 50px 12px 16px;
+  }
+
+  /* ---- TASKS PAGE portrait ---- */
+  .page-tasks .tasks-wrap {
+    position: relative;
+    inset: auto;
+    flex-direction: column;
+    padding: 50px 12px 16px;
+  }
+  .page-tasks .panel-tasklist { min-height: 120px; }
+
+  /* ---- NEWS PAGE portrait ---- */
+  .page-news .news-wrap {
+    position: relative;
+    inset: auto;
+    flex-direction: column;
+    padding: 50px 12px 16px;
+  }
+  .page-news .panel-news-big { width: 100%; }
+
+  /* ---- MAP PAGE portrait ---- */
+  .page-map .map-title {
+    position: fixed;
+    top: 10px;
+    z-index: 99;
+    background: rgba(0,0,0,0.5);
+    padding: 4px 12px;
+    border-radius: var(--panel-radius);
+  }
+  .page-map .map-placeholder {
+    position: relative;
+    inset: auto;
+    margin: 60px 12px 16px;
+    height: 300px;
+  }
+
+  /* ---- FINANCE PAGE portrait ---- */
+  .page-finance .finance-wrap {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 50px 12px 16px;
+    overflow: visible;
+  }
+  .fin-networth .fin-card-body {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fin-networth .nw-amount { font-size: 2.2rem; }
+  .fin-networth .nw-bar-wrap { width: 100%; }
+  .fin-networth .nw-stats { justify-content: space-around; }
+
+  .fin-transactions .tx-list,
+  .fin-accounts .account-list,
+  .fin-budgets .budget-list,
+  .fin-goals .goal-list {
+    max-height: none;
+  }
+
+  /* Scrollable finance panels */
+  .fin-card .fin-card-body { max-height: none; overflow: visible; }
+}

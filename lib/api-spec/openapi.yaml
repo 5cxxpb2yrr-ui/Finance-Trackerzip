@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: financial
+    description: Financial data operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,267 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /financial/summary:
+    get:
+      operationId: getFinancialSummary
+      tags: [financial]
+      summary: Get financial summary
+      responses:
+        "200":
+          description: Financial summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialSummary"
+
+  /financial/accounts:
+    get:
+      operationId: listAccounts
+      tags: [financial]
+      summary: List all accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+    post:
+      operationId: createAccount
+      tags: [financial]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccountBody"
+      responses:
+        "201":
+          description: Created account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /financial/accounts/{id}:
+    patch:
+      operationId: updateAccount
+      tags: [financial]
+      summary: Update an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccountBody"
+      responses:
+        "200":
+          description: Updated account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAccount
+      tags: [financial]
+      summary: Delete an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /financial/transactions:
+    get:
+      operationId: listTransactions
+      tags: [financial]
+      summary: List recent transactions
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [financial]
+      summary: Create a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTransactionBody"
+      responses:
+        "201":
+          description: Created transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /financial/transactions/{id}:
+    delete:
+      operationId: deleteTransaction
+      tags: [financial]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /financial/budgets:
+    get:
+      operationId: listBudgets
+      tags: [financial]
+      summary: List budgets
+      responses:
+        "200":
+          description: List of budgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Budget"
+    post:
+      operationId: createBudget
+      tags: [financial]
+      summary: Create a budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBudgetBody"
+      responses:
+        "201":
+          description: Created budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+
+  /financial/budgets/{id}:
+    patch:
+      operationId: updateBudget
+      tags: [financial]
+      summary: Update a budget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBudgetBody"
+      responses:
+        "200":
+          description: Updated budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+        "404":
+          description: Not found
+
+  /financial/goals:
+    get:
+      operationId: listGoals
+      tags: [financial]
+      summary: List savings goals
+      responses:
+        "200":
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [financial]
+      summary: Create a savings goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGoalBody"
+      responses:
+        "201":
+          description: Created goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /financial/goals/{id}:
+    patch:
+      operationId: updateGoal
+      tags: [financial]
+      summary: Update a savings goal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGoalBody"
+      responses:
+        "200":
+          description: Updated goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +297,208 @@ components:
       required:
         - status
 
+    FinancialSummary:
+      type: object
+      properties:
+        totalAssets:
+          type: number
+        totalLiabilities:
+          type: number
+        netWorth:
+          type: number
+        monthChange:
+          type: number
+        monthChangePct:
+          type: number
+      required:
+        - totalAssets
+        - totalLiabilities
+        - netWorth
+        - monthChange
+        - monthChangePct
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        balance:
+          type: number
+        color:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - type
+        - balance
+        - color
+        - createdAt
+
+    CreateAccountBody:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        balance:
+          type: number
+        color:
+          type: string
+      required:
+        - name
+        - type
+        - balance
+        - color
+
+    UpdateAccountBody:
+      type: object
+      properties:
+        name:
+          type: string
+        balance:
+          type: number
+        color:
+          type: string
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        amount:
+          type: number
+        icon:
+          type: string
+        color:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - category
+        - amount
+        - icon
+        - color
+        - createdAt
+
+    CreateTransactionBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        amount:
+          type: number
+        icon:
+          type: string
+        color:
+          type: string
+      required:
+        - name
+        - category
+        - amount
+        - icon
+        - color
+
+    Budget:
+      type: object
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        spent:
+          type: number
+        limitAmount:
+          type: number
+        color:
+          type: string
+      required:
+        - id
+        - category
+        - spent
+        - limitAmount
+        - color
+
+    CreateBudgetBody:
+      type: object
+      properties:
+        category:
+          type: string
+        spent:
+          type: number
+        limitAmount:
+          type: number
+        color:
+          type: string
+      required:
+        - category
+        - spent
+        - limitAmount
+        - color
+
+    UpdateBudgetBody:
+      type: object
+      properties:
+        spent:
+          type: number
+        limitAmount:
+          type: number
+
+    Goal:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        saved:
+          type: number
+        target:
+          type: number
+        color:
+          type: string
+      required:
+        - id
+        - name
+        - saved
+        - target
+        - color
+
+    CreateGoalBody:
+      type: object
+      properties:
+        name:
+          type: string
+        saved:
+          type: number
+        target:
+          type: number
+        color:
+          type: string
+      required:
+        - name
+        - saved
+        - target
+        - color
+
+    UpdateGoalBody:
+      type: object
+      properties:
+        saved:
+          type: number
+        target:
+          type: number

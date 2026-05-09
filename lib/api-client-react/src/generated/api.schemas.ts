@@ -8,3 +8,95 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface FinancialSummary {
+  totalAssets: number;
+  totalLiabilities: number;
+  netWorth: number;
+  monthChange: number;
+  monthChangePct: number;
+}
+
+export interface Account {
+  id: number;
+  name: string;
+  type: string;
+  balance: number;
+  color: string;
+  createdAt: string;
+}
+
+export interface CreateAccountBody {
+  name: string;
+  type: string;
+  balance: number;
+  color: string;
+}
+
+export interface UpdateAccountBody {
+  name?: string;
+  balance?: number;
+  color?: string;
+}
+
+export interface Transaction {
+  id: number;
+  name: string;
+  category: string;
+  amount: number;
+  icon: string;
+  color: string;
+  createdAt: string;
+}
+
+export interface CreateTransactionBody {
+  name: string;
+  category: string;
+  amount: number;
+  icon: string;
+  color: string;
+}
+
+export interface Budget {
+  id: number;
+  category: string;
+  spent: number;
+  limitAmount: number;
+  color: string;
+}
+
+export interface CreateBudgetBody {
+  category: string;
+  spent: number;
+  limitAmount: number;
+  color: string;
+}
+
+export interface UpdateBudgetBody {
+  spent?: number;
+  limitAmount?: number;
+}
+
+export interface Goal {
+  id: number;
+  name: string;
+  saved: number;
+  target: number;
+  color: string;
+}
+
+export interface CreateGoalBody {
+  name: string;
+  saved: number;
+  target: number;
+  color: string;
+}
+
+export interface UpdateGoalBody {
+  saved?: number;
+  target?: number;
+}
+
+export type ListTransactionsParams = {
+  limit?: number;
+};

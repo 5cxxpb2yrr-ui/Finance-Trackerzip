@@ -14,3 +14,186 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get financial summary
+ */
+export const GetFinancialSummaryResponse = zod.object({
+  totalAssets: zod.number(),
+  totalLiabilities: zod.number(),
+  netWorth: zod.number(),
+  monthChange: zod.number(),
+  monthChangePct: zod.number(),
+});
+
+/**
+ * @summary List all accounts
+ */
+export const ListAccountsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  type: zod.string(),
+  balance: zod.number(),
+  color: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListAccountsResponse = zod.array(ListAccountsResponseItem);
+
+/**
+ * @summary Create a new account
+ */
+export const CreateAccountBody = zod.object({
+  name: zod.string(),
+  type: zod.string(),
+  balance: zod.number(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Update an account
+ */
+export const UpdateAccountParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateAccountBody = zod.object({
+  name: zod.string().optional(),
+  balance: zod.number().optional(),
+  color: zod.string().optional(),
+});
+
+export const UpdateAccountResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  type: zod.string(),
+  balance: zod.number(),
+  color: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete an account
+ */
+export const DeleteAccountParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List recent transactions
+ */
+export const ListTransactionsQueryParams = zod.object({
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListTransactionsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  category: zod.string(),
+  amount: zod.number(),
+  icon: zod.string(),
+  color: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListTransactionsResponse = zod.array(ListTransactionsResponseItem);
+
+/**
+ * @summary Create a transaction
+ */
+export const CreateTransactionBody = zod.object({
+  name: zod.string(),
+  category: zod.string(),
+  amount: zod.number(),
+  icon: zod.string(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Delete a transaction
+ */
+export const DeleteTransactionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List budgets
+ */
+export const ListBudgetsResponseItem = zod.object({
+  id: zod.number(),
+  category: zod.string(),
+  spent: zod.number(),
+  limitAmount: zod.number(),
+  color: zod.string(),
+});
+export const ListBudgetsResponse = zod.array(ListBudgetsResponseItem);
+
+/**
+ * @summary Create a budget
+ */
+export const CreateBudgetBody = zod.object({
+  category: zod.string(),
+  spent: zod.number(),
+  limitAmount: zod.number(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Update a budget
+ */
+export const UpdateBudgetParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateBudgetBody = zod.object({
+  spent: zod.number().optional(),
+  limitAmount: zod.number().optional(),
+});
+
+export const UpdateBudgetResponse = zod.object({
+  id: zod.number(),
+  category: zod.string(),
+  spent: zod.number(),
+  limitAmount: zod.number(),
+  color: zod.string(),
+});
+
+/**
+ * @summary List savings goals
+ */
+export const ListGoalsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  saved: zod.number(),
+  target: zod.number(),
+  color: zod.string(),
+});
+export const ListGoalsResponse = zod.array(ListGoalsResponseItem);
+
+/**
+ * @summary Create a savings goal
+ */
+export const CreateGoalBody = zod.object({
+  name: zod.string(),
+  saved: zod.number(),
+  target: zod.number(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Update a savings goal
+ */
+export const UpdateGoalParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateGoalBody = zod.object({
+  saved: zod.number().optional(),
+  target: zod.number().optional(),
+});
+
+export const UpdateGoalResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  saved: zod.number(),
+  target: zod.number(),
+  color: zod.string(),
+});
