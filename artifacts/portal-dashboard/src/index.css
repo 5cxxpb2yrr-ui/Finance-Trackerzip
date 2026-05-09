@@ -849,7 +849,7 @@ html, body, #root {
 
   /* Sub-page container should also be relative */
   .portal-container > div:last-child {
-    position: relative !important;
+    position: absolute !important;
     width: 100%;
   }
 

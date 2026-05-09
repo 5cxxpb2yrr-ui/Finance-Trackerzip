@@ -82,7 +82,7 @@ function PortalApp() {
 
   const fmtMoney = (n: number) => {
     const abs = Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
-    return (n < 0 ? "−$" : "$") + abs;
+    return (n < 0 ? "âˆ’$" : "$") + abs;
   };
 
   const navItems: { page: Page; icon: string; label: string }[] = [
@@ -94,12 +94,20 @@ function PortalApp() {
     { page: "finance", icon: "fa-chart-line", label: "Finance" },
   ];
 
-  return (
-    <div className="portal-container">
-      {/* HOME PAGE */}
-      <div className="page page-home active" id="page-home" ref={homeRef}>
-        <div className="bg" />
-        <div className="overlay" />
+                return (
+                  <div className="portal-container">
+                    {/* HOME PAGE - Removed hardcoded "active" */}
+                    <div 
+                      className={`page page-home ${currentPage === "home" || transitioning ? "active" : ""}`} 
+                      id="page-home" 
+                      ref={homeRef}
+                    >
+                      <div className="bg" />
+                      <div className="overlay" />
+
+              
+
+            
 
         <Clock />
 
@@ -107,14 +115,14 @@ function PortalApp() {
         <div className="home-row-top">
           <div className="panel panel-weather" onClick={() => navigateTo("weather")}>
             <div className="location">{w.location}, {w.country}</div>
-            <div className="temp">{w.temp.high}<span className="degree">°F</span></div>
+            <div className="temp">{w.temp.high}<span className="degree">Â°F</span></div>
             <div className="condition">
               <i className="fa fa-cloud-sun" style={{ marginRight: 4 }} />
               {w.condition}
             </div>
           </div>
 
-          {/* Finance mini — live data */}
+          {/* Finance mini â€” live data */}
           <div className="panel panel-finance-mini" onClick={() => navigateTo("finance")}>
             <div className="fin-header">
               <i className="fa fa-chart-line" style={{ marginRight: 4 }} />Net Worth
@@ -125,12 +133,12 @@ function PortalApp() {
                 <div className="fin-row">
                   <span className="label">This Month</span>
                   <span className={`value ${summary.monthChange >= 0 ? "positive" : "negative"}`}>
-                    {summary.monthChange >= 0 ? "+" : "−"}${Math.abs(summary.monthChange).toFixed(0)}
+                    {summary.monthChange >= 0 ? "+" : "âˆ’"}${Math.abs(summary.monthChange).toFixed(0)}
                   </span>
                 </div>
               </>
             ) : (
-              <div className="net-worth" style={{ opacity: 0.4, fontSize: "1.2rem" }}>Loading…</div>
+              <div className="net-worth" style={{ opacity: 0.4, fontSize: "1.2rem" }}>Loadingâ€¦</div>
             )}
             {recentTx?.slice(0, 2).map((tx) => (
               <div className="fin-row" key={tx.id}>
@@ -149,7 +157,7 @@ function PortalApp() {
             <ul>
               {todayEvents.map((e, i) => (
                 <li key={i}>
-                  <span className="cal-time">{e.time.split("–")[0].trim()}</span>
+                  <span className="cal-time">{e.time.split("â€“")[0].trim()}</span>
                   <span className="cal-title">{e.title}</span>
                 </li>
               ))}
@@ -183,14 +191,20 @@ function PortalApp() {
       </div>
 
       {/* SUB PAGE CONTAINER */}
-      <div ref={subRef} style={{ position: "absolute" }}>
-        {subPage === "weather" && <WeatherPage onBack={() => navigateTo("home")} />}
-        {subPage === "calendar" && <CalendarPage onBack={() => navigateTo("home")} />}
-        {subPage === "tasks" && <TasksPage onBack={() => navigateTo("home")} />}
-        {subPage === "news" && <NewsPage onBack={() => navigateTo("home")} />}
-        {subPage === "map" && <MapPage onBack={() => navigateTo("home")} />}
-        {subPage === "finance" && <FinancePage onBack={() => navigateTo("home")} />}
-      </div>
+                    <div 
+                      ref={subRef} 
+                      style={{ 
+                        position: "absolute",
+                        display: currentPage !== "home" || transitioning ? "block" : "none" 
+                      }}
+                    >
+                      {subPage === "weather" && <WeatherPage onBack={() => navigateTo("home")} />}
+                      {subPage === "calendar" && <CalendarPage onBack={() => navigateTo("home")} />}
+                      {subPage === "tasks" && <TasksPage onBack={() => navigateTo("home")} />}
+                      {subPage === "news" && <NewsPage onBack={() => navigateTo("home")} />}
+                      {subPage === "map" && <MapPage onBack={() => navigateTo("home")} />}
+                      {subPage === "finance" && <FinancePage onBack={() => navigateTo("home")} />}
+                    </div>
     </div>
   );
 }
